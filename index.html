@@ -42,8 +42,6 @@
   <style>
     :root{
       --bg:#0c0d10;
-      --panel:#14161b;
-      --panel2:#101218;
       --text:#e7e7ea;
       --muted:#a8abb6;
       --line:#262a35;
@@ -82,6 +80,7 @@
       background:rgba(20,22,27,.7);
       padding:6px 10px;border-radius:999px;
     }
+    /* Desktop: two columns. Mobile: single column in DOM order. */
     .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;padding:12px 0 22px;}
     @media (max-width: 980px){.grid{grid-template-columns:1fr;}}
     .card{
@@ -167,13 +166,8 @@
       background:rgba(12,13,16,.35);
     }
     summary{cursor:pointer;color:#f1f1f5;font-size:12px;font-weight:600;}
-    .warn{color:var(--warn)}
-    .goodtxt{color:var(--good)}
-    .badtxt{color:var(--bad)}
   </style>
 </head>
-
-
 
 <body>
 <header>
@@ -195,7 +189,6 @@
 
 <main class="wrap">
 
-  <!-- INTRO / HOW IT WORKS -->
   <section class="card" style="margin-top:12px;">
     <h2>
       What you’re doing here
@@ -207,13 +200,13 @@
         <span class="mono">what you want</span>, <span class="mono">what you fear</span>, and <span class="mono">what you might become under pressure</span>.
         When you click <span class="mono">Generate</span>, it will output a single body of text you can copy/paste and send to the DM.
         <div class="hr"></div>
-        <div class="chipline">
-          <span class="tag">Stage 1</span> Identity & basics (name, class, background)
-          <br/><span class="tag">Stage 2</span> Concept + secret + fear/line (what breaks you, what you might do to survive)
-          <br/><span class="tag">Stage 3</span> Flaws (pick 1–2) + how they show up + triggers + what growth looks like
-          <br/><span class="tag">Stage 4</span> Bonds (pick 1–2) + who/what it’s tied to + what you want + what you’d sacrifice
-          <br/><span class="tag">Stage 5</span> Motivation (roll d12 or choose) + why it matters to you
-          <br/><span class="tag">Stage 6</span> Generate → Copy → Send to DM
+        <div>
+          <span class="tag">Stage 1</span> Identity & basics (name, class, background)<br/>
+          <span class="tag">Stage 2</span> Concept + secret + fear/line (what breaks you, what you might do to survive)<br/>
+          <span class="tag">Stage 3</span> Flaws (pick 1–2) + behaviour + triggers + what growth looks like<br/>
+          <span class="tag">Stage 4</span> Bonds (pick 1–2) + who/what it’s tied to + what you want + what you’d sacrifice<br/>
+          <span class="tag">Stage 5</span> Motivation (roll d12 or choose) + why it matters to you<br/>
+          <span class="tag">Stage 6</span> Generate → Copy → Send to DM (this is at the bottom of the page)
         </div>
         <div class="hr"></div>
         Guidance: keep choices coherent. One strong flaw and one strong bond beats three vague ones.
@@ -246,16 +239,12 @@
             <label>Character name</label>
             <input id="charName" placeholder="Character name" />
           </div>
-          <div class="col">
-            <label>Pronouns (optional)</label>
-            <input id="pronouns" placeholder="e.g., they/them" />
-          </div>
         </div>
 
         <div class="row">
           <div class="col">
             <label>Race / Lineage</label>
-            <input id="race" placeholder="e.g., Human, Dhampir, Elf..." />
+            <input id="race" placeholder="e.g., Human, Elf..." />
           </div>
           <div class="col">
             <label>Class + level (starting)</label>
@@ -285,7 +274,7 @@
         <div class="row">
           <div class="col">
             <label>What would break you? (your character’s fear trigger)</label>
-            <input id="break" placeholder="e.g., being powerless, betrayal, losing a child..." />
+            <input id="break" placeholder="e.g., being powerless, betrayal..." />
           </div>
           <div class="col">
             <label>What would you do to survive? (a line you might cross)</label>
@@ -293,27 +282,6 @@
           </div>
         </div>
 
-      </div>
-    </section>
-
-    <!-- STAGE 6 OUTPUT -->
-    <section class="card">
-      <h2>
-        Stage 6: Generated Text (Send This to DM)
-        <span class="hint">Copy/paste.</span>
-      </h2>
-      <div class="content">
-        <div class="btnrow">
-          <button class="good" id="generateBtn">Generate</button>
-          <button class="secondary" id="copyBtn">Copy to clipboard</button>
-          <button class="secondary" id="downloadBtn">Download .txt</button>
-        </div>
-        <div class="hr"></div>
-        <div id="output" class="out"></div>
-        <div class="hr"></div>
-        <div class="mutedBox">
-          If you select multiple flaws/bonds, keep them coherent. The DM will use these as pressure points and story hooks.
-        </div>
       </div>
     </section>
 
@@ -436,6 +404,27 @@
       </div>
     </section>
 
+    <!-- STAGE 6 OUTPUT (MUST BE LAST IN DOM FOR MOBILE) -->
+    <section class="card" id="stage6">
+      <h2>
+        Stage 6: Generate + Send to DM
+        <span class="hint">This section is intentionally last.</span>
+      </h2>
+      <div class="content">
+        <div class="btnrow">
+          <button class="good" id="generateBtn">Generate</button>
+          <button class="secondary" id="copyBtn">Copy to clipboard</button>
+          <button class="secondary" id="downloadBtn">Download .txt</button>
+        </div>
+        <div class="hr"></div>
+        <div id="output" class="out"></div>
+        <div class="hr"></div>
+        <div class="mutedBox">
+          Copy/paste the generated text and send it to the DM. If you change anything above, click Generate again.
+        </div>
+      </div>
+    </section>
+
   </div>
 </main>
 
@@ -526,12 +515,12 @@
   // -----------------------------
   // State + persistence (local only)
   // -----------------------------
-  const KEY = "cos_player_questionnaire_v2";
+  const KEY = "cos_player_questionnaire_v3";
   const $ = (id)=>document.getElementById(id);
 
   const defaultState = {
     playerName:"", contact:"",
-    charName:"", pronouns:"",
+    charName:"",
     race:"", clazz:"", background:"", role:"",
     concept:"", secret:"", break:"", line:"",
     primaryFlaw:"", extraFlaws:[],
@@ -649,7 +638,7 @@
   // -----------------------------
   function bindInputs(){
     const ids = [
-      "playerName","contact","charName","pronouns","race","clazz","background","role",
+      "playerName","contact","charName","race","clazz","background","role",
       "concept","secret","break","line",
       "flawBehaviour","flawTriggers","flawGrowth",
       "bondPerson","bondWant","bondSacrifice",
@@ -753,7 +742,7 @@ Name: ${state.playerName || "—"}
 Contact: ${state.contact || "—"}
 
 CHARACTER SUMMARY
-Name: ${state.charName || "—"}${state.pronouns ? ` (${state.pronouns})` : ""}
+Name: ${state.charName || "—"}
 Race/Lineage: ${state.race || "—"}
 Class/Level: ${state.clazz || "—"}
 Background: ${state.background || "—"}
@@ -845,7 +834,7 @@ ${state.motivationWhy || "—"}
   // -----------------------------
   function hydrateUI(){
     const ids = [
-      "playerName","contact","charName","pronouns","race","clazz","background","role",
+      "playerName","contact","charName","race","clazz","background","role",
       "concept","secret","break","line",
       "flawBehaviour","flawTriggers","flawGrowth",
       "bondPerson","bondWant","bondSacrifice",
